@@ -38,7 +38,8 @@ Run the **Configure Client** action to set the client's identity and behavior. I
 **Who manages the profile?** The "SimpleX Profile" option chooses between _Managed by StartOS_ (default) and _Managed by my application_. Pick the latter to drive the bridge from your own software that manages its own SimpleX identity: StartOS then leaves the profile alone — display name, picture, and the other chat settings below are yours to set. Message relays and received-file cleanup are managed by StartOS in either mode. The profile fields below apply only in the StartOS-managed mode.
 
 - **Display Name** / **Full Name** — how the client presents to contacts.
-- **Profile Picture** — an image URL (http/https), a data URL, or base64; it is cropped to a square and shrunk automatically to fit SimpleX's avatar limit. Leave empty to remove it.
+- **Profile Picture** — upload an image (JPEG, PNG, GIF, BMP or TIFF, up to 8 MB); it is cropped to a square and shrunk automatically to fit SimpleX's avatar limit. Upload nothing to keep the current picture. The form cannot show the current picture, but it says whether one is set.
+- **Remove Profile Picture** — appears only while a picture is set. Turn it on to remove the picture; an image uploaded in the same form is then ignored.
 - **Peer Type** — Bot or Human (cosmetic; both transfer files and messages either way).
 - **Auto-Accept Contact Requests** — automatically accept incoming requests to the client's address. When off, each request waits until your application accepts it.
 - **Business Mode** / **Welcome Message** — present a business address and/or send an auto-reply to new contacts.

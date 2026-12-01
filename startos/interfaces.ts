@@ -19,9 +19,10 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const lanMulti = sdk.MultiHost.of(effects, 'main')
   const lanOrigin = await lanMulti.bindPort(port, {
     protocol: 'ws',
-    // The proxy enforces this on the bridge address too; dependents send the
-    // key published in public/credentials.json.
-    addSsl: {
+    // The proxy enforces this on the plain leg and the TLS leg alike, so on
+    // the bridge address too; dependents send the key published in
+    // public/credentials.json.
+    proxy: {
       auth: { type: 'bearer', tokens, realm: 'SimpleX Websocket Bridge' },
     },
   })

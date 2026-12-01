@@ -1,8 +1,13 @@
 import { Jimp, JimpMime } from 'jimp'
-import { readFile } from 'fs/promises'
+import { randomBytes } from 'node:crypto'
+import { mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import { T } from '@start9labs/start-sdk'
+import { sdk } from './sdk'
 
 /**
- * Turn an arbitrary source image into a SimpleX-ready avatar data URL.
+ * The profile picture: receiving the file the operator uploads in Configure
+ * Client, and turning it into a SimpleX-ready avatar data URL.
  *
  * SimpleX embeds the avatar in the profile "info" sent to every contact and
  * rejects oversized profiles ("large info"), so the picture must be tiny. We
@@ -10,11 +15,94 @@ import { readFile } from 'fs/promises'
  * source would otherwise be stretched) and step the dimensions/quality down
  * until the JPEG fits under the byte cap — mirroring the openclaw-simplex
  * plugin's avatar handling.
- *
- * Returns a `data:image/jpg;base64,...` URL. SimpleX clients expect the
- * "image/jpg" media type specifically (not "image/jpeg"). Throws if the image
- * can't be brought under the cap or can't be decoded.
  */
+
+/** Largest picture StartOS accepts for the upload, in bytes. */
+export const MAX_PICTURE_BYTES = 8 * 1024 * 1024
+
+/**
+ * Filename suffixes the picker accepts: the formats jimp decodes. The suffix
+ * is only a hint — jimp goes by the bytes, so a mislabeled file is caught when
+ * it is decoded.
+ */
+export const PICTURE_EXTENSIONS = [
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.gif',
+  '.bmp',
+  '.tif',
+  '.tiff',
+]
+
+/**
+ * Where an upload lands: `upload/` on the `startos` volume, which no
+ * container mounts. A picture stays there only between the upload and the
+ * action that reads it.
+ */
+const uploadSubpath = 'upload'
+const uploadDir = () => sdk.volumes.startos.subpath(`./${uploadSubpath}`)
+
+/** An upload is `upload/picture-<16 hex>`; anything else is not ours. */
+const uploadName = /(?:^|\/)upload\/(picture-[0-9a-f]{16})$/
+
+/**
+ * Prepares the upload behind one Configure Client form and returns its id.
+ * StartOS needs the destination's parent to exist. A prepared upload lives 30
+ * minutes and a transfer at most an hour, so anything older than two hours
+ * was abandoned and is deleted here.
+ */
+export async function preparePictureUpload(
+  effects: T.Effects,
+): Promise<string> {
+  await mkdir(uploadDir(), { recursive: true, mode: 0o700 })
+  const cutoff = Date.now() - 2 * 60 * 60 * 1000
+  for (const name of await readdir(uploadDir())) {
+    const file = join(uploadDir(), name)
+    const st = await stat(file).catch(() => null)
+    if (st && st.mtimeMs < cutoff)
+      await rm(file, { recursive: true, force: true })
+  }
+  return sdk.prepareUpload(effects, {
+    volume: 'startos',
+    path: `${uploadSubpath}/picture-${randomBytes(8).toString('hex')}`,
+    maxSize: MAX_PICTURE_BYTES,
+    mode: 0o600,
+    uid: 0,
+    gid: 0,
+  })
+}
+
+/** The uploaded file's path, from the destination StartOS reports back. */
+function uploadedFile(volumePath: string): string | null {
+  const name = uploadName.exec(volumePath)?.[1]
+  return name ? join(uploadDir(), name) : null
+}
+
+/** Deletes an uploaded picture that will not be used. */
+export async function discardUploadedPicture(
+  volumePath: string,
+): Promise<void> {
+  const file = uploadedFile(volumePath)
+  if (file) await rm(file, { force: true })
+}
+
+/**
+ * Turns an uploaded picture into the avatar data URL and deletes the upload,
+ * whether or not it could be used. Throws if the file is not a readable image
+ * or cannot be brought under the avatar size limit.
+ */
+export async function uploadedPictureToAvatarDataUrl(
+  volumePath: string,
+): Promise<string> {
+  const file = uploadedFile(volumePath)
+  if (!file) throw new Error('The uploaded file is not where it was expected.')
+  try {
+    return await bufferToAvatarDataUrl(await readFile(file))
+  } finally {
+    await rm(file, { force: true })
+  }
+}
 
 const MAX_AVATAR_BYTES = 12 * 1024
 
@@ -25,11 +113,23 @@ const STEPS: ReadonlyArray<readonly [number, number]> = [
   [96, 50],
 ]
 
-async function bufferToAvatarDataUrl(source: Buffer): Promise<string> {
+/**
+ * Returns a `data:image/jpg;base64,...` URL. SimpleX clients expect the
+ * "image/jpg" media type specifically (not "image/jpeg").
+ */
+export async function bufferToAvatarDataUrl(source: Buffer): Promise<string> {
+  if (source.length === 0) throw new Error('The uploaded file is empty.')
   for (const [size, quality] of STEPS) {
     // Re-decode from the original each step: cover() mutates the instance, so
     // we always crop/scale from full resolution rather than a prior downscale.
-    const image = await Jimp.read(source)
+    let image
+    try {
+      image = await Jimp.read(source)
+    } catch {
+      throw new Error(
+        'The file is not an image this service can read. Upload a JPEG, PNG, GIF, BMP or TIFF.',
+      )
+    }
     image.cover({ w: size, h: size }) // center-crop + scale to fill the square
     const jpeg = await image.getBuffer(JimpMime.jpeg, { quality })
     if (jpeg.length <= MAX_AVATAR_BYTES) {
@@ -40,72 +140,4 @@ async function bufferToAvatarDataUrl(source: Buffer): Promise<string> {
   throw new Error(
     'Image is too detailed to fit the SimpleX avatar size limit even after downscaling. Try a simpler or lower-resolution image.',
   )
-}
-
-// Guards for remote fetches. The cap is on the SOURCE download, before
-// downscaling; a normal avatar is well under this.
-const MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024 // 8 MB
-const FETCH_TIMEOUT_MS = 15_000
-
-/** Download an image from an http(s) URL into a buffer, bounded in time and size. */
-async function fetchImageBuffer(url: string): Promise<Buffer> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-  let res
-  try {
-    res = await fetch(url, { signal: controller.signal, redirect: 'follow' })
-  } catch (err) {
-    throw new Error(`Could not fetch image URL: ${(err as Error).message}`)
-  } finally {
-    clearTimeout(timer)
-  }
-  if (!res.ok) {
-    throw new Error(`Image URL returned HTTP ${res.status}.`)
-  }
-  const declared = Number(res.headers.get('content-length') ?? '')
-  if (Number.isFinite(declared) && declared > MAX_DOWNLOAD_BYTES) {
-    throw new Error('Image at that URL is too large (max 8 MB).')
-  }
-  const buffer = Buffer.from(await res.arrayBuffer())
-  if (buffer.length === 0) {
-    throw new Error('Image URL returned no data.')
-  }
-  if (buffer.length > MAX_DOWNLOAD_BYTES) {
-    throw new Error('Image at that URL is too large (max 8 MB).')
-  }
-  return buffer
-}
-
-/**
- * Normalize a supplied image into the avatar data URL. Accepts an http(s) URL
- * (fetched here), a `data:image/...;base64,...` URL, or a raw base64 blob
- * (whitespace/newlines tolerated). Jimp decodes and validates the bytes, so a
- * non-image input throws a clear error.
- */
-export async function pastedImageToAvatarDataUrl(
-  value: string,
-): Promise<string> {
-  const trimmed = value.trim()
-
-  if (/^https?:\/\//i.test(trimmed)) {
-    return bufferToAvatarDataUrl(await fetchImageBuffer(trimmed))
-  }
-
-  const comma = trimmed.startsWith('data:') ? trimmed.indexOf(',') : -1
-  const base64 = (comma >= 0 ? trimmed.slice(comma + 1) : trimmed).replace(
-    /\s+/g,
-    '',
-  )
-  const buffer = Buffer.from(base64, 'base64')
-  if (buffer.length === 0) {
-    throw new Error(
-      'No image data found. Provide an image URL, data URL, or base64.',
-    )
-  }
-  return bufferToAvatarDataUrl(buffer)
-}
-
-/** Same normalization, but from a file path (for a future native file picker). */
-export async function fileToAvatarDataUrl(path: string): Promise<string> {
-  return bufferToAvatarDataUrl(await readFile(path))
 }

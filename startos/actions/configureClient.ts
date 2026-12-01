@@ -7,7 +7,12 @@ import {
 } from '../fileModels/clientSettings.json'
 import { syncClientSettings, configureServers } from '../liveSync'
 import { resolveServerUris } from '../serverConfig'
-import { pastedImageToAvatarDataUrl } from '../avatar'
+import {
+  PICTURE_EXTENSIONS,
+  discardUploadedPicture,
+  preparePictureUpload,
+  uploadedPictureToAvatarDataUrl,
+} from '../avatar'
 import { detailsResult } from '../utils'
 
 const { InputSpec, Value, Variants } = sdk
@@ -58,7 +63,7 @@ const customServersSpec = InputSpec.of({
 // The profile/address fields StartOS manages over the WebSocket. Grouped under
 // a union so they hide entirely when the operator's own application owns the
 // profile (hands-off mode).
-const managedProfileSpec = InputSpec.of({
+const profileFields = InputSpec.of({
   displayName: Value.text({
     name: i18n('Display Name'),
     description: i18n('The name peers see when they connect to your client.'),
@@ -83,17 +88,29 @@ const managedProfileSpec = InputSpec.of({
     patterns: [],
     inputmode: 'text',
   }),
-  image: Value.textarea({
-    name: i18n('Profile Picture'),
+  pictureFile: Value.dynamicFile(async ({ effects }) => {
+    const { image } = await readClientSettings(effects)
+    return {
+      name: i18n('Profile Picture'),
+      description: image
+        ? i18n(
+            'A picture is set. Upload an image only to replace it: JPEG, PNG, GIF, BMP or TIFF, up to 8 MB. It is cropped to a square and shrunk to fit the SimpleX avatar size limit.',
+          )
+        : i18n(
+            'No picture is set. Upload an image to set one: JPEG, PNG, GIF, BMP or TIFF, up to 8 MB. It is cropped to a square and shrunk to fit the SimpleX avatar size limit.',
+          ),
+      extensions: PICTURE_EXTENSIONS,
+      required: false,
+      uploadId: await preparePictureUpload(effects),
+    }
+  }),
+  // Offered only while a picture is set — see managedProfileSpec.
+  removePicture: Value.toggle({
+    name: i18n('Remove Profile Picture'),
     description: i18n(
-      'Set a profile picture from an image URL (http/https), a data URL, or base64. Any size — it is cropped to a square and shrunk to fit the SimpleX avatar size limit. Leave empty to remove the picture.',
+      'Turn on to remove the picture the profile has now. An image uploaded above is then ignored.',
     ),
-    required: false,
-    default: null,
-    placeholder: 'https://example.com/avatar.png',
-    minLength: null,
-    maxLength: null,
-    patterns: [],
+    default: false,
   }),
   peerType: Value.select({
     name: i18n('Peer Type'),
@@ -131,53 +148,65 @@ const managedProfileSpec = InputSpec.of({
   }),
 })
 
-const inputSpec = InputSpec.of({
-  profile: Value.union({
-    name: i18n('SimpleX Profile'),
-    description: i18n(
-      '- Managed by StartOS: StartOS sets the display name, picture and the other chat settings below on the client\n- Managed by my application: StartOS leaves the profile to your own application and does not change it\nStartOS manages message relays and file cleanup in either mode.',
-    ),
-    default: 'managed',
-    variants: Variants.of({
-      managed: { name: i18n('Managed by StartOS'), spec: managedProfileSpec },
-      unmanaged: {
-        name: i18n('Managed by my application'),
-        spec: InputSpec.of({}),
-      },
+/**
+ * The managed profile's fields for one form. A form cannot show the stored
+ * picture, so the upload says whether one is set, and "Remove Profile
+ * Picture" is offered only while there is one to remove.
+ */
+const managedProfileSpec = (hasPicture: boolean) =>
+  profileFields.filter({ removePicture: hasPicture }, true)
+
+const inputSpec = (hasPicture: boolean) =>
+  InputSpec.of({
+    profile: Value.union({
+      name: i18n('SimpleX Profile'),
+      description: i18n(
+        '- Managed by StartOS: StartOS sets the display name, picture and the other chat settings below on the client\n- Managed by my application: StartOS leaves the profile to your own application and does not change it\nStartOS manages message relays and file cleanup in either mode.',
+      ),
+      default: 'managed',
+      variants: Variants.of({
+        managed: {
+          name: i18n('Managed by StartOS'),
+          spec: managedProfileSpec(hasPicture),
+        },
+        unmanaged: {
+          name: i18n('Managed by my application'),
+          spec: InputSpec.of({}),
+        },
+      }),
     }),
-  }),
-  servers: Value.union({
-    name: i18n('Message Relays (SMP/XFTP)'),
-    description: i18n(
-      '- SimpleX defaults (public): the preset public relays that SimpleX Chat ships with\n- My self-hosted SimpleX Server: the relays of your SimpleX Server on this server, which must be installed and running\n- Custom: relay addresses you enter\nA change applies without a restart and only to new connections; existing contacts and your current address keep the relays they were created on. Run Reset SimpleX Address to move your address onto the new relays.',
-    ),
-    default: 'public',
-    variants: Variants.of({
-      public: {
-        name: i18n('SimpleX defaults (public)'),
-        spec: InputSpec.of({}),
-      },
-      local: {
-        name: i18n('My self-hosted SimpleX Server'),
-        spec: InputSpec.of({}),
-      },
-      custom: { name: i18n('Custom'), spec: customServersSpec },
+    servers: Value.union({
+      name: i18n('Message Relays (SMP/XFTP)'),
+      description: i18n(
+        '- SimpleX defaults (public): the preset public relays that SimpleX Chat ships with\n- My self-hosted SimpleX Server: the relays of your SimpleX Server on this server, which must be installed and running\n- Custom: relay addresses you enter\nA change applies without a restart and only to new connections; existing contacts and your current address keep the relays they were created on. Run Reset SimpleX Address to move your address onto the new relays.',
+      ),
+      default: 'public',
+      variants: Variants.of({
+        public: {
+          name: i18n('SimpleX defaults (public)'),
+          spec: InputSpec.of({}),
+        },
+        local: {
+          name: i18n('My self-hosted SimpleX Server'),
+          spec: InputSpec.of({}),
+        },
+        custom: { name: i18n('Custom'), spec: customServersSpec },
+      }),
     }),
-  }),
-  cleanupDays: Value.number({
-    name: i18n('Cleanup Received Files After (days)'),
-    description: i18n(
-      'Delete received files older than this many days. Leave empty to keep files forever.',
-    ),
-    required: false,
-    default: null,
-    min: 1,
-    max: 3650,
-    integer: true,
-    units: i18n('days'),
-    placeholder: i18n('never'),
-  }),
-})
+    cleanupDays: Value.number({
+      name: i18n('Cleanup Received Files After (days)'),
+      description: i18n(
+        'Delete received files older than this many days. Leave empty to keep files forever.',
+      ),
+      required: false,
+      default: null,
+      min: 1,
+      max: 3650,
+      integer: true,
+      units: i18n('days'),
+      placeholder: i18n('never'),
+    }),
+  })
 
 /** Split a textarea of whitespace/newline-separated URIs into a clean array. */
 function splitUris(value: string | null | undefined): string[] {
@@ -199,17 +228,16 @@ export const configureClient = sdk.Action.withInput(
     group: i18n('General'),
     visibility: 'enabled',
   }),
-  inputSpec,
+  // Built when the form opens: it depends on whether a picture is stored.
+  async ({ effects }) =>
+    inputSpec((await readClientSettings(effects)).image !== ''),
   // getInput — prefill from the saved settings, or code defaults on a fresh
   // install where the file doesn't exist yet.
   async ({ effects }) => {
     const s = await readClientSettings(effects)
-    // Prefill the stored avatar so it's visible/editable: leaving it unchanged
-    // keeps it, emptying it removes it, replacing it re-processes (see run()).
     const profileValue = {
       displayName: s.displayName,
       fullName: s.fullName || null,
-      image: s.image || null,
       peerType: s.peerType,
       autoAcceptContacts: s.autoAcceptContacts,
       businessMode: s.businessMode,
@@ -258,15 +286,15 @@ export const configureClient = sdk.Action.withInput(
 
     if (input.profile.selection === 'managed') {
       const p = input.profile.value
-      // Avatar: prefilled with the stored data URL, so an unchanged value is
-      // kept as-is, an emptied value removes it, and a new URL/data-URL/base64
-      // is cropped to a square and shrunk.
-      const pasted = p.image?.trim() ?? ''
-      if (pasted === '') {
+      // Picture: an upload is cropped to a square and shrunk; no upload keeps
+      // the stored picture as it is. "Remove Profile Picture" wins over an
+      // upload made in the same form, and is absent when no picture is set.
+      if (p.removePicture) {
+        if (p.pictureFile) await discardUploadedPicture(p.pictureFile.path)
         image = ''
-      } else if (pasted !== previous.image) {
+      } else if (p.pictureFile) {
         try {
-          image = await pastedImageToAvatarDataUrl(pasted)
+          image = await uploadedPictureToAvatarDataUrl(p.pictureFile.path)
         } catch (err) {
           return {
             version: '1',
