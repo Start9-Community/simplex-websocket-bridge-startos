@@ -16,7 +16,7 @@ export const manifest = setupManifest({
   description: { short, long },
   preDownloadAlert: {
     message: backupAlert,
-    when: { sourceVersion: '<7.0.0:0' },
+    when: { sourceVersion: '<7.1.5:0' },
   },
   volumes: ['main', 'startos', 'public'],
   images: {
@@ -27,7 +27,7 @@ export const manifest = setupManifest({
     // SimpleX version), which moves independently of SimpleX itself.
     simplex: {
       source: {
-        dockerTag: 'lundog/simplex-websocket-bridge:7.0.2',
+        dockerTag: 'lundog/simplex-websocket-bridge:7.1.5',
       },
       arch: ['x86_64', 'aarch64'],
     },
