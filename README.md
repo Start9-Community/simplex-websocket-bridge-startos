@@ -56,7 +56,7 @@ The file-exchange layout under `main` is a published contract. Package-owned API
 | Volume    | Mount Point | Purpose                                               |
 | --------- | ----------- | ----------------------------------------------------- |
 | `main`    | `/data`     | The SimpleX profile and file exchange                 |
-| `startos` | Not mounted | Package-owned API credential storage                  |
+| `startos` | Not mounted | Package-owned API credentials; picture uploads        |
 | `public`  | Not mounted | The dependents' key, which dependents mount read-only |
 
 | Path                   | Written by     | Holds                               |
@@ -143,6 +143,8 @@ Everything about the client: who owns the profile, the display and full name, th
 - **Runnable at any status**, and intended to be run before the first start.
 - **Cost:** relays and profile apply live; only changing file retention restarts the service.
 - **The ownership choice is the important field** — see [File Models](#file-models).
+- **The profile picture is an upload.** An uploaded image (JPEG, PNG, GIF, BMP or TIFF, at most 8 MB) is center-cropped to a square and shrunk until it fits SimpleX's avatar limit; uploading nothing keeps the stored picture. The form cannot show the stored picture, so the upload field says whether one is set — and while one is, a **Remove Profile Picture** switch appears below it. Switched on, it removes the picture and wins over an image uploaded in the same form.
+- **The upload never reaches a container.** StartOS receives the file into `upload/` on the `startos` volume, and the action deletes it once it has been read, whether or not it could be used. An upload nobody came back for is deleted the next time the form is opened, once it is two hours old.
 
 #### Create API Key
 
@@ -232,7 +234,7 @@ subcontainers:
   - simplex-sub
 volumes:
   main: /data # .simplex/{,files,tmp,outbound} — siblings on one fs
-  startos: null # mountless API credential storage
+  startos: null # mountless API credential storage; upload/ holds a profile picture between upload and processing
   public: null # credentials.json with the dependents' key, mounted read-only by dependents
 file_models:
   - store.json # apiKeys: [{ label, token }], on startos
