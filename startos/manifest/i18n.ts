@@ -21,13 +21,13 @@ export const long = {
 
 export const backupAlert = {
   en_US:
-    'Back up this service before updating. This update moves SimpleX Chat to 7.1.5, which upgrades the SimpleX database in place: the version you have installed cannot read it, so going back means uninstalling and restoring from that backup.',
+    'Back up this service before updating. This update moves SimpleX Chat to 7.1.7, which upgrades the SimpleX database in place: the version you have installed cannot read it, so going back means uninstalling and restoring from that backup.',
   es_ES:
-    'Haz una copia de seguridad de este servicio antes de actualizar. Esta actualización lleva SimpleX Chat a la 7.1.5, que actualiza la base de datos de SimpleX: la versión que tienes instalada no puede leerla, así que volver atrás implica desinstalar y restaurar desde esa copia de seguridad.',
+    'Haz una copia de seguridad de este servicio antes de actualizar. Esta actualización lleva SimpleX Chat a la 7.1.7, que actualiza la base de datos de SimpleX: la versión que tienes instalada no puede leerla, así que volver atrás implica desinstalar y restaurar desde esa copia de seguridad.',
   de_DE:
-    'Sichere diesen Dienst vor dem Update. Dieses Update bringt SimpleX Chat auf 7.1.5, das die SimpleX-Datenbank aktualisiert: Deine installierte Version kann sie nicht lesen — ein Rückschritt bedeutet Deinstallieren und Wiederherstellen aus dieser Sicherung.',
+    'Sichere diesen Dienst vor dem Update. Dieses Update bringt SimpleX Chat auf 7.1.7, das die SimpleX-Datenbank aktualisiert: Deine installierte Version kann sie nicht lesen — ein Rückschritt bedeutet Deinstallieren und Wiederherstellen aus dieser Sicherung.',
   pl_PL:
-    'Wykonaj kopię zapasową tej usługi przed aktualizacją. Ta aktualizacja przenosi SimpleX Chat do wersji 7.1.5, która aktualizuje bazę danych SimpleX: zainstalowana wersja nie potrafi jej odczytać, więc powrót oznacza odinstalowanie i przywrócenie z tej kopii zapasowej.',
+    'Wykonaj kopię zapasową tej usługi przed aktualizacją. Ta aktualizacja przenosi SimpleX Chat do wersji 7.1.7, która aktualizuje bazę danych SimpleX: zainstalowana wersja nie potrafi jej odczytać, więc powrót oznacza odinstalowanie i przywrócenie z tej kopii zapasowej.',
   fr_FR:
-    'Sauvegardez ce service avant la mise à jour. Cette mise à jour fait passer SimpleX Chat à la 7.1.5, qui met à niveau la base de données SimpleX : la version installée ne peut pas la lire, donc revenir en arrière implique de désinstaller et de restaurer depuis cette sauvegarde.',
+    'Sauvegardez ce service avant la mise à jour. Cette mise à jour fait passer SimpleX Chat à la 7.1.7, qui met à niveau la base de données SimpleX : la version installée ne peut pas la lire, donc revenir en arrière implique de désinstaller et de restaurer depuis cette sauvegarde.',
 }
