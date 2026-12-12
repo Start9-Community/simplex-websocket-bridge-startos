@@ -2,7 +2,7 @@
   "name": "simplex-websocket-bridge-startos",
   "dependencies": {
     "@simplex-chat/types": "^0.7.0",
-    "@start9labs/start-sdk": "4.1.0",
+    "@start9labs/start-sdk": "5.0.1",
     "jimp": "^1.7.0",
     "ws": "^8.23.1"
   },
