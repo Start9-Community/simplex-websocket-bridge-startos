@@ -63,6 +63,7 @@ The pin lives in `startos/manifest/index.ts` at `images.simplex.source.dockerTag
 
    Set `dockerTag` to `lundog/simplex-websocket-bridge:<tag>@<digest>`. Use the top-level
    manifest-list digest, not an individual architecture's digest.
+
 3. **Re-check the image's file-exchange defaults.** The bridge's inbound and temp directories come
    from `SIMPLEX_INBOUND_DIR` / `SIMPLEX_TMP_DIR`, which this package sets **explicitly** in
    `startos/serverConfig.ts` (`computeStartEnv`, to `/data/.simplex/files` and `/data/.simplex/tmp`,
