@@ -1,50 +1,39 @@
-import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
+import { VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '7.1.5:0',
+  version: '7.1.7:0',
   releaseNotes: {
-    en_US: `Updates SimpleX Chat from 7.0.2 to 7.1.5, bringing Markdown formatting in messages, safer channels with moderators and signed messages, and stricter checks on files received in groups. It also fixes large messages being lost in groups and channels, and forwarded messages arriving out of order.
+    en_US: `Updates SimpleX Chat from 7.1.5 to 7.1.7. For the bridge this is a maintenance release: the changes to SimpleX Chat's core are internal, and the SimpleX database is unchanged, so going back to 7.1.5 needs no restore.
 
-**Back up this service before updating.** 7.1 upgrades the SimpleX database in place and the previous version cannot read it, so going back means uninstalling and restoring from that backup.
+**Coming from 7.0.2 or earlier, back up this service before updating.** 7.1 upgrades the SimpleX database in place and those versions cannot read it, so going back means uninstalling and restoring from that backup. That update also brings Markdown formatting in messages, safer channels with moderators and signed messages, and a profile picture you upload in Configure Client.
 
-The profile picture in Configure Client is now an image file you upload, instead of a URL or base64 text. A switch to remove the picture appears while one is set.
+[Full SimpleX Chat release notes](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.7)`,
+    es_ES: `Actualiza SimpleX Chat de la 7.1.5 a la 7.1.7. Para el puente es una versión de mantenimiento: los cambios en el núcleo de SimpleX Chat son internos y la base de datos de SimpleX no cambia, así que volver a la 7.1.5 no requiere restaurar.
 
-[Full SimpleX Chat release notes](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.5)`,
-    es_ES: `Actualiza SimpleX Chat de la 7.0.2 a la 7.1.5, con formato Markdown en los mensajes, canales más seguros con moderadores y mensajes firmados, y comprobaciones más estrictas de los archivos recibidos en grupos. También corrige la pérdida de mensajes grandes en grupos y canales, y los mensajes reenviados que llegaban desordenados.
+**Si vienes de la 7.0.2 o anterior, haz una copia de seguridad de este servicio antes de actualizar.** La 7.1 actualiza la base de datos de SimpleX y esas versiones no pueden leerla, así que volver atrás implica desinstalar y restaurar desde esa copia de seguridad. Esa actualización también trae formato Markdown en los mensajes, canales más seguros con moderadores y mensajes firmados, y una foto de perfil que subes en Configurar cliente.
 
-**Haz una copia de seguridad de este servicio antes de actualizar.** La 7.1 actualiza la base de datos de SimpleX y la versión anterior no puede leerla, así que volver atrás implica desinstalar y restaurar desde esa copia de seguridad.
+[Notas completas de SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.7)`,
+    de_DE: `Aktualisiert SimpleX Chat von 7.1.5 auf 7.1.7. Für die Bridge ist das eine Wartungsversion: Die Änderungen am Kern von SimpleX Chat sind intern, und die SimpleX-Datenbank bleibt unverändert, sodass ein Rückschritt auf 7.1.5 keine Wiederherstellung braucht.
 
-La imagen de perfil en Configurar cliente ahora es un archivo de imagen que subes, en lugar de una URL o texto en base64. Mientras haya una imagen establecida, aparece un interruptor para eliminarla.
+**Von 7.0.2 oder älter aus: Sichere diesen Dienst vor dem Update.** 7.1 aktualisiert die SimpleX-Datenbank, und diese Versionen können sie nicht lesen — ein Rückschritt bedeutet Deinstallieren und Wiederherstellen aus dieser Sicherung. Dieses Update bringt außerdem Markdown-Formatierung in Nachrichten, sicherere Kanäle mit Moderatoren und signierten Nachrichten sowie ein Profilbild, das du in Client konfigurieren hochlädst.
 
-[Notas completas de SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.5)`,
-    de_DE: `Aktualisiert SimpleX Chat von 7.0.2 auf 7.1.5, mit Markdown-Formatierung in Nachrichten, sichereren Kanälen mit Moderatoren und signierten Nachrichten sowie strengeren Prüfungen für in Gruppen empfangene Dateien. Außerdem gehen große Nachrichten in Gruppen und Kanälen nicht mehr verloren, und weitergeleitete Nachrichten kommen in der richtigen Reihenfolge an.
+[Vollständige SimpleX-Chat-Release-Notes](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.7)`,
+    pl_PL: `Aktualizuje SimpleX Chat z 7.1.5 do 7.1.7. Dla mostu to wydanie serwisowe: zmiany w rdzeniu SimpleX Chat są wewnętrzne, a baza danych SimpleX pozostaje bez zmian, więc powrót do 7.1.5 nie wymaga przywracania.
 
-**Sichere diesen Dienst vor dem Update.** 7.1 aktualisiert die SimpleX-Datenbank, und die vorherige Version kann sie nicht lesen — ein Rückschritt bedeutet Deinstallieren und Wiederherstellen aus dieser Sicherung.
+**Przy przejściu z 7.0.2 lub starszej wersji wykonaj kopię zapasową tej usługi przed aktualizacją.** Wersja 7.1 aktualizuje bazę danych SimpleX, a tamte wersje nie potrafią jej odczytać, więc powrót oznacza odinstalowanie i przywrócenie z tej kopii zapasowej. Ta aktualizacja wprowadza też formatowanie Markdown w wiadomościach, bezpieczniejsze kanały z moderatorami i podpisanymi wiadomościami oraz zdjęcie profilowe przesyłane w Konfiguruj klienta.
 
-Das Profilbild in „Client konfigurieren“ ist jetzt eine Bilddatei, die du hochlädst, statt einer URL oder base64-Text. Solange ein Bild festgelegt ist, erscheint ein Schalter, um es zu entfernen.
+[Pełne informacje o wydaniu SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.7)`,
+    fr_FR: `Met à jour SimpleX Chat de la 7.1.5 à la 7.1.7. Pour le pont, c'est une version de maintenance : les changements dans le cœur de SimpleX Chat sont internes et la base de données SimpleX ne change pas, donc revenir à la 7.1.5 ne nécessite aucune restauration.
 
-[Vollständige SimpleX-Chat-Release-Notes](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.5)`,
-    pl_PL: `Aktualizuje SimpleX Chat z 7.0.2 do 7.1.5, wprowadzając formatowanie Markdown w wiadomościach, bezpieczniejsze kanały z moderatorami i podpisanymi wiadomościami oraz bardziej rygorystyczne sprawdzanie plików odbieranych w grupach. Naprawia też gubienie dużych wiadomości w grupach i kanałach oraz przekazywane wiadomości docierające w złej kolejności.
+**Depuis la 7.0.2 ou une version antérieure, sauvegardez ce service avant la mise à jour.** La 7.1 met à niveau la base de données SimpleX et ces versions ne peuvent pas la lire, donc revenir en arrière implique de désinstaller et de restaurer depuis cette sauvegarde. Cette mise à jour apporte aussi la mise en forme Markdown dans les messages, des canaux plus sûrs avec modérateurs et messages signés, et une photo de profil que vous téléversez dans Configurer le client.
 
-**Wykonaj kopię zapasową tej usługi przed aktualizacją.** Wersja 7.1 aktualizuje bazę danych SimpleX, a poprzednia wersja nie potrafi jej odczytać, więc powrót oznacza odinstalowanie i przywrócenie z tej kopii zapasowej.
-
-Obraz profilu w akcji „Konfiguruj klienta” to teraz przesyłany plik obrazu, zamiast adresu URL lub tekstu base64. Gdy obraz jest ustawiony, pojawia się przełącznik do jego usunięcia.
-
-[Pełne informacje o wydaniu SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.5)`,
-    fr_FR: `Met à jour SimpleX Chat de la 7.0.2 à la 7.1.5, avec la mise en forme Markdown dans les messages, des canaux plus sûrs avec modérateurs et messages signés, et des contrôles plus stricts sur les fichiers reçus dans les groupes. Corrige aussi la perte de messages volumineux dans les groupes et les canaux, ainsi que les messages transférés arrivant dans le désordre.
-
-**Sauvegardez ce service avant la mise à jour.** La 7.1 met à niveau la base de données SimpleX et la version précédente ne peut pas la lire, donc revenir en arrière implique de désinstaller et de restaurer depuis cette sauvegarde.
-
-L'image de profil dans « Configurer le client » est désormais un fichier image que vous téléversez, au lieu d'une URL ou d'un texte base64. Tant qu'une image est définie, un interrupteur permet de la supprimer.
-
-[Notes de version complètes de SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.5)`,
+[Notes de version complètes de SimpleX Chat](https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.7)`,
   },
   migrations: {
-    // 7.1 adds schema migrations to the SimpleX database, and the image starts
-    // simplex-chat with --yes-migrate, which confirms upgrades only: 7.0.2
-    // refuses to start against a 7.1.5 database. Every earlier release of this
-    // package bundles 7.0.2 or older, so no downgrade target is safe.
-    up: async ({ effects }) => {},
-    down: IMPOSSIBLE,
+    // 7.1.7 adds no schema migrations to the SimpleX database over 7.1.5, so
+    // 7.1.5:0 reads it as it is. Below 7.1.5:0, that version's own `down`
+    // still refuses.
+    up: async () => {},
+    down: async () => {},
   },
 })

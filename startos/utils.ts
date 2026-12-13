@@ -39,7 +39,7 @@ export const OUTBOUND_MODE = 0o1777
  *              (OUTBOUND_MODE above) since consumers rarely run as root.
  */
 export const mainMounts = sdk.Mounts.of().mountVolume({
-  volumeId: 'main',
+  volume: sdk.volumes.main,
   subpath: null,
   mountpoint: '/data',
   readonly: false,
