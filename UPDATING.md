@@ -19,11 +19,10 @@ independently:
 
 - **SimpleX version** (`6.5.5`) — the SimpleX Chat release the image bundles.
 - **Image revision** (`-2`) — a rebuild of the _same_ SimpleX version (an entrypoint or packaging
-  change in the image repo). An unsuffixed tag is revision 0.
+  change in the image repo).
 
-An unsuffixed tag points at the **newest** revision of that SimpleX version, so `6.5.5` and
-`6.5.5-2` are currently the same image. Pin the explicit revision where one exists, so the pin
-can't shift underneath you; a SimpleX version that was never rebuilt has only its bare tag.
+An unsuffixed tag tracks the **newest** revision of that SimpleX version. A first build has
+only the unsuffixed tag.
 
 ## Determining the upstream version
 
@@ -54,9 +53,16 @@ The pin lives in `startos/manifest/index.ts` at `images.simplex.source.dockerTag
    bump the pinned SimpleX version and publish a multi-arch (amd64 + arm64) tag. The Dockerfile,
    the entrypoint supervisor, and the `--files-folder` / `--temp-folder` wiring all live there, not
    in this repo.
-2. Bump `dockerTag` to `lundog/simplex-websocket-bridge:<tag>` (drop the leading `v` from the
-   SimpleX release tag). Pin the explicit `-N` revision whenever the image publishes one; a first
-   build is revision 0 and has no suffixed form, so it can only be pinned bare.
+2. Choose the explicit `-N` revision when it exists. Look up the chosen tag and confirm it
+   includes `linux/amd64` and `linux/arm64`:
+
+   ```sh
+   curl -fsSL "https://hub.docker.com/v2/repositories/lundog/simplex-websocket-bridge/tags/<tag>" \
+     | jq '{digest, platforms: [.images[] | "\(.os)/\(.architecture)"]}'
+   ```
+
+   Set `dockerTag` to `lundog/simplex-websocket-bridge:<tag>@<digest>`. Use the top-level
+   manifest-list digest, not an individual architecture's digest.
 3. **Re-check the image's file-exchange defaults.** The bridge's inbound and temp directories come
    from `SIMPLEX_INBOUND_DIR` / `SIMPLEX_TMP_DIR`, which this package sets **explicitly** in
    `startos/serverConfig.ts` (`computeStartEnv`, to `/data/.simplex/files` and `/data/.simplex/tmp`,

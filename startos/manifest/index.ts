@@ -27,7 +27,8 @@ export const manifest = setupManifest({
     // SimpleX version), which moves independently of SimpleX itself.
     simplex: {
       source: {
-        dockerTag: 'lundog/simplex-websocket-bridge:7.1.7',
+        dockerTag:
+          'lundog/simplex-websocket-bridge:7.1.7@sha256:187456fc1d8c4613a9eb1a298c537b499f29d264d1c764aa34075c35b56e3690',
       },
       arch: ['x86_64', 'aarch64'],
     },
